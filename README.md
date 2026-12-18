@@ -1,4 +1,4 @@
-## 2. Features
+##  Features
 
 - Polynomial Addition
 - Polynomial Subtraction
@@ -10,7 +10,7 @@
 - Support for Positive and Negative Exponents
 - Memory Deallocation
 
-## 3. Technologies Used
+##  Technologies Used
 
 - **Programming Language:** C
 - **Data Structure:** Singly Linked List
@@ -18,7 +18,7 @@
 - **Build Tool:** Makefile
 - **Concepts:** Pointers, Dynamic Memory Allocation and Modular Programming
 
-## 4. Project Structure
+##  Project Structure
 
 ```text
 Polynomial-Calculator/
@@ -34,7 +34,7 @@ Polynomial-Calculator/
 └── README.md
 ```
 
-## 5. Flowchart
+##  Flowchart
 
 ```mermaid
 flowchart TD
@@ -58,7 +58,7 @@ flowchart TD
     P --> Q([End])
 ```
 
-## 6. Data Structure
+##  Data Structure
 
 This project uses a **Singly Linked List** to represent polynomials.
 
@@ -110,14 +110,14 @@ Run:
 ./polycal
 ```
 
-## 8. Mathematical Operations
+##  Mathematical Operations
 
 1. **Addition:** Adds coefficients of terms having the same exponent.
 2. **Subtraction:** Negates the coefficients of the second polynomial and adds it to the first.
 3. **Multiplication:** Multiplies each term of the first polynomial with every term of the second polynomial.
 4. **Evaluation:** Calculates the polynomial value for a given value of x using the power function.
 
-## 9. Sample Input and Output
+##  Sample Input and Output
 
 ### Input
 
@@ -150,7 +150,7 @@ P2(2.00)     = 19.00
 (P1*P2)(2.00) = 323.00
 ```
 
-## 10. Memory Management
+##  Memory Management
 
 Dynamic memory allocation is used to create polynomial nodes at runtime.
 
@@ -161,7 +161,7 @@ Dynamic memory allocation is used to create polynomial nodes at runtime.
 
 This helps manage memory efficiently and prevents memory leaks when the program finishes.
 
-## 11. Applications
+##  Applications
 
 - Understanding polynomial arithmetic operations.
 - Learning linked list implementation.
@@ -169,7 +169,7 @@ This helps manage memory efficiently and prevents memory leaks when the program 
 - Understanding modular programming in C.
 - Applying data structures to mathematical problems.
 
-## 12. Future Enhancements
+##  Future Enhancements
 
 - Implement polynomial division.
 - Add an interactive menu-driven interface.
@@ -178,6 +178,4 @@ This helps manage memory efficiently and prevents memory leaks when the program 
 - Implement polynomial integration.
 - Improve polynomial expression input.
 
-## 13. Author
 
-Developed as a C programming and Data Structures project.
