@@ -82,7 +82,7 @@ Linked List Representation:
 
 Terms are maintained in descending order of exponents. Terms having identical exponents are combined automatically.
 
-## 7. Compilation and Execution
+##  Compilation and Execution
 
 ### Using Makefile
 
@@ -143,11 +143,11 @@ P1 - P2      = x^2 - 2x - 2
 P1 * P2      = 6x^4 + 16x^3 + 18x^2 + 10x + 3
 
 Evaluation at x = 2.00
-P1(2.00)     = 17.00
-P2(2.00)     = 19.00
-(P1+P2)(2.00) = 36.00
-(P1-P2)(2.00) = -2.00
-(P1*P2)(2.00) = 323.00
+P1(2.00)        = 17.00
+P2(2.00)        = 19.00
+(P1+P2)(2.00)   = 36.00
+(P1-P2)(2.00)   = -2.00
+(P1*P2)(2.00)   = 323.00
 ```
 
 ##  Memory Management
