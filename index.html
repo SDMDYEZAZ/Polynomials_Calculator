@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Polynomials Calculator</title>
+<style>
+:root{color-scheme:light dark;--bg:#eef3f8;--ink:#152a45;--line:#cbd9e8;--box:#fff;--accent:#1d5fa7}
+@media (prefers-color-scheme:dark){:root{--bg:#10233b;--ink:#e8f0fa;--line:#27415f;--box:#173050;--accent:#8cc4ff}}
+body{margin:0;padding:24px 16px;font:17px/1.5 system-ui,sans-serif;color:var(--ink);background-color:var(--bg);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:24px 24px}
+main{max-width:620px;margin:auto;background:var(--box);border:2px solid var(--accent);padding:24px}
+h1{font:italic 2rem Georgia,serif;margin:0 0 16px}
+label{display:block;margin-top:12px}
+input{box-sizing:border-box;width:100%;padding:10px;font:1.15rem Georgia,serif;color:inherit;background:transparent;border:1px solid var(--accent)}
+.ops{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+button{padding:9px 14px;font:inherit;color:var(--accent);background:transparent;border:1px solid var(--accent);cursor:pointer}
+button:hover,button:focus-visible{background:var(--accent);color:var(--box)}
+output{display:block;white-space:pre-wrap;overflow-wrap:anywhere;font:1.25rem Georgia,serif;border-top:2px solid var(--accent);padding-top:16px}
+</style>
+</head>
+<body>
+<main>
+<h1>Polynomials Calculator</h1>
+<label>Polynomial 1 <input id="p1" value="3x^2 + 2x - 5"></label>
+<label>Polynomial 2 <input id="p2" value="x + 4"></label>
+<label>Value of x for evaluation <input id="x" type="number" step="any" value="2"></label>
+<div class="ops">
+<button data-op="A">Addition</button>
+<button data-op="S">Subtraction</button>
+<button data-op="M">Multiplication</button>
+<button data-op="E">Evaluation</button>
+</div>
+<output id="out" aria-live="polite">Choose an operation.</output>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+
+// A polynomial is a list of [exponent, coefficient], highest exponent first
+
+// insert.c: combine equal exponents and drop zero terms
+function insert(map, coeff, exp) {
+  const c = (map.get(exp) || 0) + coeff;
+  if (c) map.set(exp, c); else map.delete(exp);
+}
+const toPoly = map => [...map].sort((a, b) => b[0] - a[0]);
+
+// read.c: integer coefficients and integer exponents
+function read(id, name) {
+  const s = $(id).value.toLowerCase().replace(/\s/g, '').replace(/−/g, '-');
+  const re = /([+-]?)(\d*)\*?(x(?:\^(-?\d+))?)?/y;
+  const map = new Map();
+  while (re.lastIndex < s.length) {
+    const start = re.lastIndex, m = re.exec(s);
+    if (!m || (!m[2] && !m[3]) || (start && !m[1]))
+      throw 'Can’t read ' + name + '. Use whole numbers, like 3x^2 - 2x + 7.';
+    const coeff = (m[1] === '-' ? -1 : 1) * (m[2] ? Number(m[2]) : 1);
+    const exp = m[3] ? Number(m[4] ?? 1) : 0;
+    if (Math.abs(coeff) > 2147483647 || Math.abs(exp) > 2147483647)
+      throw name + ' has a number that is too large.';
+    insert(map, coeff, exp);
+  }
+  return toPoly(map);
+}
+
+// arithmetic.c
+function add(p, q) {
+  const map = new Map();
+  for (const [e, c] of [...p, ...q]) insert(map, c, e);
+  return toPoly(map);
+}
+const sub = (p, q) => add(p, q.map(([e, c]) => [e, -c]));
+function mul(p, q) {
+  const map = new Map();
+  for (const [e1, c1] of p)
+    for (const [e2, c2] of q) insert(map, c1 * c2, e1 + e2);
+  return toPoly(map);
+}
+function evaluate(p, x) {
+  let sum = 0;
+  for (const [e, c] of p) {
+    if (x === 0 && e < 0) return NaN;
+    sum += c * Math.pow(x, e);
+  }
+  return sum;
+}
+
+// print.c
+function show(p) {
+  let s = '';
+  for (const [e, c] of p) {
+    const n = Math.abs(c);
+    s += s ? (c < 0 ? ' - ' : ' + ') : (c < 0 ? '-' : '');
+    if (n !== 1 || e === 0) s += n;
+    if (e === 1) s += 'x';
+    else if (e !== 0) s += 'x^' + e;
+  }
+  return s || '0';
+}
+
+// main.c
+document.querySelectorAll('[data-op]').forEach(btn => btn.onclick = () => {
+  try {
+    const p1 = read('p1', 'Polynomial 1'), p2 = read('p2', 'Polynomial 2');
+    const op = btn.dataset.op;
+    const head = 'P1(x) = ' + show(p1) + '\nP2(x) = ' + show(p2) + '\n\n';
+    let r;
+    if (op === 'A') r = head + 'P1 + P2 = ' + show(add(p1, p2));
+    if (op === 'S') r = head + 'P1 - P2 = ' + show(sub(p1, p2));
+    if (op === 'M') r = head + 'P1 * P2 = ' + show(mul(p1, p2));
+    if (op === 'E') {
+      if ($('x').value === '') throw 'Enter a number for x.';
+      const x = Number($('x').value);
+      const list = [['P1', p1], ['P2', p2], ['(P1+P2)', add(p1, p2)],
+                    ['(P1-P2)', sub(p1, p2)], ['(P1*P2)', mul(p1, p2)]];
+      r = 'Evaluation at x = ' + x.toFixed(2) + '\n' + list.map(([label, p]) => {
+        const v = evaluate(p, x);
+        return label + '(' + x.toFixed(2) + ') = ' +
+          (Number.isNaN(v) ? 'undefined (x value is not valid)' : v.toFixed(2));
+      }).join('\n');
+    }
+    $('out').textContent = r;
+  } catch (e) {
+    $('out').textContent = String(e);
+  }
+});
+</script>
+</body>
+</html>
